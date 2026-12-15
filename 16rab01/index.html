@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090817">
+  <meta name="description" content="Discover featured videos and trending content.">
+  <title>VYBEMAX — Featured Video</title>
+  <style>
+    :root{
+      --bg:#090817;--panel:#121126;--panel2:#191735;--ink:#f8f7ff;
+      --muted:#aaa7c7;--purple:#9b6cff;--pink:#ff4fc8;--cyan:#54e8ff;
+      --line:rgba(255,255,255,.1);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      min-height:100vh;color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 0%,rgba(155,108,255,.23),transparent 35%),
+        radial-gradient(ellipse at 100% 25%,rgba(84,232,255,.12),transparent 30%),
+        radial-gradient(ellipse at 50% 100%,rgba(255,79,200,.10),transparent 38%),var(--bg);
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+      background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+      background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 85%);
+    }
+    .page{position:relative;width:min(100%,760px);margin:auto;padding:0 16px 34px}
+    header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px}
+    .brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:950;letter-spacing:-.8px}
+    .brand-mark{
+      width:42px;height:42px;display:grid;place-items:center;border-radius:14px;
+      background:linear-gradient(135deg,var(--purple),var(--pink));
+      box-shadow:0 0 28px rgba(155,108,255,.42);font-size:18px
+    }
+    .brand span{color:var(--cyan)}
+    .live-pill{display:flex;align-items:center;gap:8px;border:1px solid rgba(84,232,255,.25);
+      border-radius:30px;padding:8px 12px;color:#a7f5ff;background:rgba(84,232,255,.07);
+      font-size:9px;font-weight:900;letter-spacing:1.5px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#54e8ff;box-shadow:0 0 12px #54e8ff}
+    .hero{text-align:center;padding:34px 8px 24px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c8b4ff;font-size:10px;
+      font-weight:900;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:16px}
+    .eyebrow:before,.eyebrow:after{content:"";width:23px;height:1px;background:linear-gradient(90deg,transparent,var(--purple))}
+    .eyebrow:after{transform:rotate(180deg)}
+    h1{font-size:clamp(34px,7vw,58px);line-height:1.02;letter-spacing:-2px;font-weight:1000}
+    h1 .gradient{display:block;background:linear-gradient(90deg,#fff 5%,#c5a8ff 45%,#55eaff 95%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{max-width:470px;margin:16px auto 0;color:var(--muted);font-size:13px;line-height:1.75}
+    .ad-panel{margin:15px 0 20px;padding:14px;border:1px solid var(--line);border-radius:18px;
+      background:linear-gradient(135deg,rgba(30,26,60,.9),rgba(15,15,34,.88));
+      box-shadow:0 16px 42px rgba(0,0,0,.2)}
+    .ad-label{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;
+      color:#8581a7;font-size:9px;font-weight:900;letter-spacing:2px}
+    .ad-label:before,.ad-label:after{content:"";width:35px;height:1px;background:rgba(155,108,255,.4)}
+    .native-slot{width:100%;min-width:0;overflow-wrap:anywhere}
+    .feature-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 12px}
+    .feature-heading h2{font-size:13px;letter-spacing:1px;text-transform:uppercase}
+    .feature-heading span{color:#b9a0ff;font-size:9px;font-weight:900;letter-spacing:1.4px}
+    .video-card{overflow:hidden;border:1px solid rgba(176,145,255,.25);border-radius:26px;
+      background:linear-gradient(145deg,rgba(29,26,59,.98),rgba(14,14,31,.98));
+      box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 40px rgba(155,108,255,.09)}
+    .card-top{display:flex;align-items:center;justify-content:space-between;padding:17px 18px}
+    .feature-tag{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:900}
+    .spark{color:var(--pink);font-size:17px}
+    .hd{padding:6px 9px;border:1px solid rgba(84,232,255,.35);border-radius:7px;
+      background:rgba(84,232,255,.08);color:var(--cyan);font-size:9px;font-weight:950;letter-spacing:1px}
+    .poster-wrap{position:relative;isolation:isolate;min-height:250px;overflow:hidden;background:#080716}
+    #videoPoster{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;
+      background:#080716;visibility:hidden;transition:transform .45s ease,filter .45s ease}
+    .poster-wrap:hover #videoPoster{transform:scale(1.015);filter:saturate(1.12)}
+    .loading{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;gap:13px;background:radial-gradient(circle,#29234e,#080716 72%);
+      transition:opacity .35s,visibility .35s}
+    .loading.hide{opacity:0;visibility:hidden;pointer-events:none}
+    .spinner{width:50px;height:50px;border:3px solid rgba(255,255,255,.12);
+      border-top-color:var(--pink);border-right-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite}
+    .loading strong{font-size:10px;letter-spacing:3px}
+    .loading small{color:var(--muted);font-size:10px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .play-overlay{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+      text-decoration:none;background:linear-gradient(180deg,rgba(8,7,22,.02),rgba(8,7,22,.12) 50%,rgba(8,7,22,.58))}
+    .play-button{width:88px;height:88px;display:grid;place-items:center;padding-left:5px;
+      border:2px solid rgba(255,255,255,.9);border-radius:50%;color:#fff;font-size:28px;
+      background:linear-gradient(135deg,var(--purple),var(--pink));
+      box-shadow:0 0 0 9px rgba(255,255,255,.12),0 0 42px rgba(255,79,200,.55);
+      animation:pulse 1.8s ease-in-out infinite;transition:transform .2s}
+    .play-overlay:hover .play-button{transform:scale(1.1)}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 8px rgba(255,255,255,.1),0 0 28px rgba(255,79,200,.42)}
+      50%{box-shadow:0 0 0 15px rgba(255,255,255,.04),0 0 48px rgba(84,232,255,.55)}}
+    .play-caption{position:absolute;bottom:18px;left:12px;right:12px;text-align:center;
+      color:#fff;font-size:10px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px #000}
+    .engagement{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;
+      border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .stats{display:flex;flex-wrap:wrap;gap:17px}
+    .stat{display:flex;align-items:center;gap:6px;color:#aaa7c7;font-size:11px}
+    .stat strong{color:var(--cyan)}
+    .stat .heart{color:var(--pink)}
+    .like{border:1px solid rgba(255,79,200,.4);border-radius:30px;padding:9px 13px;
+      background:rgba(255,79,200,.09);color:#ff9cde;font-size:11px;font-weight:900;cursor:pointer}
+    .like.liked{background:rgba(255,79,200,.22);color:#fff}
+    .content{padding:20px 18px 22px}
+    .content h3{font-size:21px;letter-spacing:-.5px;margin-bottom:8px}
+    .content p{color:var(--muted);font-size:12px;line-height:1.8}
+    .bottom-ad{margin-top:18px}
+    footer{text-align:center;padding:25px 8px 5px;color:#777391;font-size:10px;line-height:1.9}
+    @media(max-width:390px){.brand{font-size:18px}.live-pill{font-size:8px;padding:7px 9px}
+      .engagement{padding:12px 10px}.stats{gap:9px}.stat{font-size:10px}.play-button{width:72px;height:72px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">▶</div><div>VYBE<span>MAX</span></div></div>
+      <div class="live-pill"><i class="live-dot"></i> FEATURED HUB</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">THE NEXT WATCH EXPERIENCE</div>
+      <h1>Find Your Next<span class="gradient">Favorite Video.</span></h1>
+      <p>A fresh spot for featured content. Explore the preview below and continue with one simple tap.</p>
+    </section>
+
+    <!-- NATIVE AD SLOT 1: kode iklan dari sumber asli -->
+    <section class="ad-panel" aria-label="Advertisement">
+      <div class="ad-label">ADVERTISEMENT</div>
+      <div class="native-slot">
+        <script data-cfasync="false" async type="text/javascript"
+          src="//qw.rolledipocras.com/tiTtAiKEeLuZ/151239"></script>
+      </div>
+    </section>
+    
+    <div class="feature-heading"><h2>✦ Featured video</h2><span>HD PREVIEW</span></div>
+    <article class="video-card">
+      <div class="card-top">
+        <div class="feature-tag"><span class="spark">✦</span> Editor's spotlight</div>
+        <div class="hd">HD QUALITY</div>
+      </div>
+
+      <div class="poster-wrap">
+        <div class="loading" id="photoLoading">
+          <div class="spinner"></div>
+          <strong>PREPARING PREVIEW</strong>
+          <small>Just a moment...</small>
+        </div>
+        <img id="videoPoster" src="https://cdn.aceimg.com/HC1wFM6hu.jpg"
+          alt="Featured video preview" fetchpriority="high">
+        
+        <a class="play-overlay" href="https://celineseyx.github.io/American/pop/"
+          target="_blank" rel="noopener noreferrer" aria-label="Play featured video">
+          <span class="play-button" aria-hidden="true">▶</span>
+          <span class="play-caption">TAP TO CONTINUE</span>
+        </a>
+      </div>
+
+      <div class="engagement">
+        <div class="stats">
+          <div class="stat">◉ <strong>12.8K</strong> views</div>
+          <div class="stat"><span class="heart">♥</span> <strong id="likeCount">2.4K</strong> likes</div>
+        </div>
+        <button class="like" id="likeButton" type="button" aria-pressed="false">♡ Like</button>
+      </div>
+
+      <div class="content">
+        <h3>Ready for the next watch?</h3>
+        <p>Press the play button on the preview to open the next page. Enjoy exploring more featured content on VYBEMAX.</p>
+
+        <!-- Native ad tambahan opsional: gunakan hanya jika slot tambahan tersedia di akun iklan -->
+        <!--
+        <div class="ad-panel bottom-ad" aria-label="Advertisement">
+          <div class="ad-label">ADVERTISEMENT</div>
+          <div class="native-slot">PASTE_ADDITIONAL_NATIVE_CODE_HERE</div>
+        </div>
+        -->
+      </div>
+    </article>
+
+    <footer>
+      <div>© 2026 VYBEMAX</div>
+      <div>DISCOVER • EXPLORE • WATCH</div>
+      <div>Engagement figures shown are illustrative, not live analytics.</div>
+    </footer>
+  </main>
+
+  <script>
+    // Preview loading state
+    (function(){
+      const poster=document.getElementById("videoPoster");
+      const loading=document.getElementById("photoLoading");
+      if(!poster||!loading)return;
+      let ready=false,delay=false,done=false;
+      function finish(){
+        if(done||!ready||!delay)return;
+        done=true;poster.style.visibility="visible";loading.classList.add("hide");
+        setTimeout(()=>loading.remove(),400);
+      }
+      poster.addEventListener("load",()=>{ready=true;finish()});
+      poster.addEventListener("error",()=>{ready=true;finish()});
+      if(poster.complete)ready=true;
+      setTimeout(()=>{delay=true;finish()},900);
+      finish();
+    })();
+
+    // Like button: visual demo only; does not send data to a server
+    (function(){
+      const button=document.getElementById("likeButton");
+      const count=document.getElementById("likeCount");
+      if(!button||!count)return;
+      let liked=false;
+      const initial=2400;
+      const format=n=>n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"K":String(n);
+      button.addEventListener("click",()=>{
+        liked=!liked;
+        count.textContent=format(initial+(liked?1:0));
+        button.classList.toggle("liked",liked);
+        button.setAttribute("aria-pressed",String(liked));
+        button.textContent=liked?"♥ Liked":"♡ Like";
+      });
+    })();
+  </script>
+
+  <!-- HISTATS: ID dan konfigurasi dipertahankan dari sumber asli -->
+  <script type="text/javascript">
+    var _Hasync = _Hasync || [];
+    _Hasync.push(["Histats.start", "1,5044778,4,0,0,0,00010000"]);
+    _Hasync.push(["Histats.fasi", "1"]);
+    _Hasync.push(["Histats.track_hits", ""]);
+    (function () {
+      var hs = document.createElement("script");
+      hs.type = "text/javascript";
+      hs.async = true;
+      hs.src = "https://s10.histats.com/js15_as.js";
+      hs.onload = function () { console.log("Histats script berhasil dimuat."); };
+      hs.onerror = function () { console.error("Histats gagal dimuat."); };
+      (document.head || document.body).appendChild(hs);
+    })();
+  </script>
+  <noscript>
+    <a href="https://www.histats.com/" target="_blank" rel="noopener noreferrer">
+      <img src="https://sstatic1.histats.com/0.gif?5044778&101" alt="" border="0">
+    </a>
+  </noscript>
+</body>
+</html>
